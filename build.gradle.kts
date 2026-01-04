@@ -7,9 +7,19 @@ plugins {
 group = "me.user"
 version = "1.0-SNAPSHOT"
 
+repositories {
+    mavenCentral()
+}
+
 kotlin {
     js {
-        browser()
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                }
+            }
+        }
         useEsModules()
         binaries.executable()
 
@@ -25,9 +35,15 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        jsMain.dependencies {
-            implementation(libs.kotlinx.browser)
-            implementation(npm("pretty-print-json", "3.0.5"))
+
+        val jsMain by getting {
+            dependencies {
+                implementation(libs.kotlinx.browser)
+                implementation(npm("pretty-print-json", "3.0.5"))
+                implementation(kotlinWrappers.reactCore)
+                implementation(kotlinWrappers.react)
+                implementation(kotlinWrappers.reactDom)
+            }
         }
     }
 }
