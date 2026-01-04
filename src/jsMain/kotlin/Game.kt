@@ -32,21 +32,32 @@ class Grid(width: Int, height: Int) {
     val width: Int = width
     val height: Int = height
 
-    var cellsByColumn = mutableListOf<MutableList<Cell>>()
+    var cellsByColumn: Array<Array<Cell>> = Array(width) { x ->
+        Array<Cell>(height, { y ->
+            Cell(Coordinates(x, y))
+        })}
 
     init {
-        // first pass - initialize Cell instances
-        for (x in 0..width) {
-            cellsByColumn[x] = mutableListOf()
-
-            for (y in 0..height) {
-                cellsByColumn[x][y] = Cell(Coordinates(x, y))
+        // let Cells know about their neighbours
+        for (x in 0..<width) {
+            for (y in 0..<height) {
+                cellsByColumn[x][y].neighbours = getNeighboursFor(cellsByColumn[x][y].coordinates)
             }
         }
-        // second pass - let Cells know about their neighbours
-        for (x in 0..width) {
-            for (y in 0..height) {
-                cellsByColumn[x][y].neighbours = getNeighboursFor(cellsByColumn[x][y].coordinates)
+    }
+
+    fun runIteration() {
+        // first pass - check what will happen to every cell given current layout
+        for (x in 0..<width) {
+            for (y in 0..<height) {
+                cellsByColumn[x][y].queueUpdate()
+            }
+        }
+
+        // second pass - apply updates
+        for (x in 0..<width) {
+            for (y in 0..<height) {
+                cellsByColumn[x][y].applyUpdate()
             }
         }
     }
