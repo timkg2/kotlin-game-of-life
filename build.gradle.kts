@@ -19,6 +19,11 @@ kotlin {
                     useChromeHeadless()
                 }
             }
+            commonWebpackConfig {
+                cssSupport {
+                    enabled.set(true)
+                }
+            }
         }
         useEsModules()
         binaries.executable()
@@ -43,6 +48,7 @@ kotlin {
                 implementation(kotlinWrappers.reactCore)
                 implementation(kotlinWrappers.react)
                 implementation(kotlinWrappers.reactDom)
+                implementation(kotlinWrappers.emotion.react)
             }
         }
     }

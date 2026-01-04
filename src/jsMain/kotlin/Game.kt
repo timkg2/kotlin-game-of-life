@@ -1,3 +1,5 @@
+import kotlin.properties.Delegates
+
 data class Coordinates (val x: Int, val y: Int) {
     fun northWest(): Coordinates { return Coordinates(x-1, y-1) }
     fun north(): Coordinates { return Coordinates(x, y-1) }
@@ -11,9 +13,17 @@ data class Coordinates (val x: Int, val y: Int) {
 
 class Cell(coordinates: Coordinates) {
     val coordinates = coordinates
-    var isAlive: Boolean = false
+    var isAlive: Boolean by Delegates.observable(false) {
+        property, oldValue, newValue -> listeners.forEach { l -> l(newValue) }
+    }
     var willSurvive: Boolean = false
     var neighbours: List<Cell> = listOf()
+
+    var listeners: MutableList<(isAlive: Boolean) -> Unit> = mutableListOf()
+
+    fun subscribe(listener: (isAlive: Boolean) -> Unit) {
+        listeners.add(listener)
+    }
 
     fun queueUpdate() {
         if (neighbours.filter { n -> n.isAlive }.size in 2..3) {
@@ -62,6 +72,9 @@ class Grid(width: Int, height: Int) {
         }
     }
 
+    fun getCellAt(x: Int, y: Int): Cell {
+        return getCellAt(Coordinates(x, y))
+    }
     fun getCellAt(c: Coordinates): Cell {
         require(isInBounds(c))
         return cellsByColumn[c.x][c.y]
