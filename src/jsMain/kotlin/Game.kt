@@ -26,11 +26,22 @@ class Cell(coordinates: Coordinates) {
     }
 
     fun queueUpdate() {
-        if (neighbours.filter { n -> n.isAlive }.size in 2..3) {
+        val numActiveNeighbours = neighbours.filter { n -> n.isAlive }.size
+
+        if (!isAlive && numActiveNeighbours === 3) {
+            // An inactive cell becomes active when it has 3 active neighbours
             willSurvive = true
-        } else {
-            willSurvive = false
+            return
         }
+
+        if (isAlive && numActiveNeighbours in 2..3) {
+            // An active cell stays active when it has 2 or 3 active neighbours
+            willSurvive = true
+            return
+        }
+
+        // In all other cases, a cell becomes inactive
+        willSurvive = false
     }
 
     fun applyUpdate() {
